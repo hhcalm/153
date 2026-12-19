@@ -1,0 +1,15 @@
+# 153 · culto del consejo de evaluación
+
+- Página de los profesores (la del QR): https://hhcalm.github.io/153/
+- Panel del presentador: https://hhcalm.github.io/153/presentador.html (solo con adminheraldoabdi@gmail.com)
+- Firebase: proyecto `culto-pesca`, Realtime Database con las reglas de `database.rules.json`.
+
+## El día del consejo
+
+1. En tu celular abre el panel del presentador y entra con Google.
+2. Toca **Reiniciar todo** antes de que lleguen (lado oculto cerrado, todos al inicio).
+3. Muestra el **QR** del panel. El contador dice cuántos teléfonos están conectados.
+4. Mientras pescan, la red sale vacía. Cuando leas «Echen la red a la derecha de la barca», toca **Abrir el otro lado**: se abre en todos a la vez.
+5. Con Reflexión, Piedras, Árbol y Cierre llevas a todos a esa pantalla.
+
+Si un teléfono pierde la conexión, la página sigue sola: el lado oculto se abre 30 segundos después de la primera pesca.

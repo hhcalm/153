@@ -1,0 +1,16 @@
+{
+  "rules": {
+    "culto": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email === 'adminheraldoabdi@gmail.com' && auth.token.email_verified === true"
+    },
+    "conectados": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email === 'adminheraldoabdi@gmail.com'",
+      "$id": {
+        ".write": true,
+        ".validate": "newData.isBoolean()"
+      }
+    }
+  }
+}
