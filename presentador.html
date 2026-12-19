@@ -37,6 +37,12 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .pt.done{opacity:.55}.pt.done i{background:var(--leaf);border-color:var(--leaf);color:#06210f}
 .pt.cur{border-color:var(--dawn);background:#f2a65a18}.pt small{display:block;font-weight:400;color:var(--soft);font-size:14px}
 .pt em{font-style:normal;color:var(--soft);font-size:14px}
+.pt small+small{margin-top:4px}
+.vbtns{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px 38px}
+.vbtns button{width:auto;min-height:44px;margin:0;font-size:15px;padding:6px 12px;background:transparent;color:var(--dawn);border:2px solid var(--dawn)}
+.vbtns button.on{background:var(--dawn);color:#2a1606}
+#vbar{display:none;position:sticky;top:8px;z-index:5;background:var(--dawn);color:#2a1606;border-radius:14px;padding:10px 12px;margin:10px 0;align-items:center;gap:10px;justify-content:space-between;font-weight:700}
+#vbar.on{display:flex}#vbar button{width:auto;min-height:44px;margin:0;background:#2a1606;color:#fff;font-size:15px}
 .timer{font-weight:700;color:var(--dawn)}
 #qr{background:#fff;padding:12px;border-radius:12px;width:fit-content;margin:10px auto}
 #qr img,#qr canvas{display:block;width:220px;height:220px}
@@ -51,6 +57,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
   <button id="login" style="display:none">Entrar con Google</button>
 
   <div id="panel" style="display:none">
+    <div id="vbar"><span id="vbarTxt"></span><button id="vhide">Ocultar</button></div>
     <div class="steps" id="steps"></div>
     <div class="small" id="stepNum"></div>
     <div class="now-title" id="nowTitle"></div>
@@ -90,6 +97,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="firebase-config.js"></script>
+<script src="versiculos.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -102,23 +110,30 @@ const STEPS=[
   {t:"Mi árbol",say:"Tocan fortalezas de sus alumnos y crece el árbol. Pide que <b>algunos lean una hoja</b> en voz alta.",next:"Pasar al cierre"},
   {t:"Cierre",say:"Lee <b>Filipenses 3:13-14</b> y termina con la <b>oración</b> por los alumnos.",next:"Fin"}
 ];
-let paso=0, abierto=false, lastPrev=-1, since=Date.now();
+let paso=0, abierto=false, lastPrev="", since=Date.now(), verso=null, setVerse=()=>{};
 const POINTS=[
-  ["Introducción","¿Recuerdan a un profesor que creyó en ustedes cuando no les iba bien?",2],
-  ["La caída de Pedro","Prometió no negarlo y lo negó tres veces. Volvió a pescar: se sentía un fracaso.",3],
-  ["La restauración","Juan 21:15-17. Jesús lo busca, no le reprocha y le da una misión: «apacienta mis ovejas».",4],
-  ["Aplicación","Con los alumnos, con nosotros mismos y como equipo. Conecta con la red vacía del juego.",4],
-  ["Cierre","«Olvidando lo que queda atrás…» Filipenses 3:13-14. Pensar en un alumno y orar.",2]
+  {t:"Introducción",m:2,l:["«Hace un momento lanzaron la red una y otra vez, y nada. ¿Qué sintieron?» Silencio. «Así se sentía Pedro aquella noche.»","¿Recuerdan a un profesor que creyó en ustedes cuando no les iba bien?"],v:[]},
+  {t:"La negación",m:3,l:["Prometió que jamás negaría a Jesús y esa misma noche lo negó tres veces. Lloró amargamente.","Después de la cruz volvió a lo que conocía: «A pescar voy». Como decir: «hasta aquí llegué, ya no sirvo para el llamado»."],v:["lc22","jn3"]},
+  {t:"La pesca milagrosa",m:3,l:["Expertos, toda la noche sin nada. Al amanecer, Jesús desde la orilla: «Echad la red a la mano derecha». 153 peces y la red no se rompió.","Profesores: eran expertos y trabajaron bien toda la noche. Al escuchar la voz de Jesús, la misma red se llenó. Nuestra red también es buena: a veces solo hay que echarla en otro lado."],v:["jn6","jn11"]},
+  {t:"La restauración",m:5,l:["Junto al fuego, tres veces «¿Me amas?», una por cada negación. Sin reproche ni explicaciones. Termina con una misión: «Apacienta mis ovejas».","Alumnos: Jesús miró lo que Pedro podía llegar a ser. No «¿qué le faltó?», sino «¿cuál es la red a la derecha para él?».","Nosotros: también hubo clases que no resultaron. Jesús nos vuelve a llamar y nos confía sus ovejas otro año más.","Con los alumnos, con nosotros mismos y como equipo. Conecta con la red vacía del juego."],v:["jn15"]},
+  {t:"Cierre",m:2,l:["Últimas palabras de Jesús a Pedro en la escena: «Sígueme».","Pensar en silencio en un alumno y orar pidiendo la guía de Jesús para el consejo.","(Opcional) «Olvidando lo que queda atrás…» Filipenses 3:13-14."],v:["jn19"]}
 ];
 let doneP=[];try{doneP=JSON.parse(localStorage.getItem("puntos")||"[]")}catch(e){}
 function drawPoints(){
   const cur=POINTS.findIndex((_,i)=>!doneP.includes(i));
   const box=$("points");box.textContent="";
-  POINTS.forEach(([t,d,m],i)=>{
+  POINTS.forEach((pt,i)=>{
     const b=document.createElement("button");b.className="pt"+(doneP.includes(i)?" done":"")+(i===cur?" cur":"");
-    b.innerHTML=`<i>${doneP.includes(i)?"✓":i+1}</i><span>${t}<small>${d}</small></span><em>${m} min</em>`;
+    b.innerHTML=`<i>${doneP.includes(i)?"✓":i+1}</i><span>${pt.t}${pt.l.map(x=>`<small>${x}</small>`).join("")}</span><em>${pt.m} min</em>`;
     b.onclick=()=>{const k=doneP.indexOf(i);k<0?doneP.push(i):doneP.splice(k,1);try{localStorage.setItem("puntos",JSON.stringify(doneP))}catch(e){}drawPoints()};
     box.appendChild(b);
+    if(pt.v.length){
+      const w=document.createElement("div");w.className="vbtns";
+      pt.v.forEach(id=>{const V=(window.VERSICULOS||{})[id];if(!V)return;const vb=document.createElement("button");
+        const on=verso===id;vb.className=on?"on":"";vb.textContent=(on?"En pantalla: ":"Mostrar ")+V.ref;
+        vb.onclick=()=>setVerse(on?null:id);w.appendChild(vb)});
+      box.appendChild(w);
+    }
   });
 }
 setInterval(()=>{const s=Math.floor((Date.now()-since)/1000);$("elapsed").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0")},1000);
@@ -136,7 +151,9 @@ function draw(){
   $("stepNum").textContent=`Paso ${paso+1} de ${STEPS.length}`;
   $("nowTitle").textContent=s.t;
   $("say").innerHTML=s.say;
-  if(lastPrev!==paso){$("prev").src="./?vista="+paso;lastPrev=paso;since=Date.now();fit()}
+  const src="./?vista="+paso+(verso?"&v="+verso:"");
+  if(lastPrev!==src){if(lastPrev.split("&")[0]!==src.split("&")[0])since=Date.now();$("prev").src=src;lastPrev=src;fit()}
+  const V=verso&&(window.VERSICULOS||{})[verso];$("vbar").classList.toggle("on",!!V);if(V)$("vbarTxt").textContent="En sus celulares: "+V.ref;
   $("guion").style.display=paso===2?"":"none";if(paso===2)drawPoints();
   const isGame=paso===1;
   $("open").style.display=isGame?"":"none";
@@ -163,13 +180,15 @@ if(!cfg||!cfg.apiKey||/^PEGA/.test(cfg.apiKey)){
     $("who").textContent=!u?"Entra con tu cuenta de Google para guiar la actividad.":ok?u.email:"La cuenta "+u.email+" no es la del presentador.";
     if(ok)fit();
   });
-  ref.on("value",s=>{const v=s.val()||{};paso=typeof v.paso==="number"?v.paso:0;abierto=!!v.abierto;draw()});
+  ref.on("value",s=>{const v=s.val()||{};paso=typeof v.paso==="number"?v.paso:0;abierto=!!v.abierto;verso=v.versiculo||null;draw()});
+  setVerse=id=>ref.update({versiculo:id}).catch(fail);
+  $("vhide").onclick=()=>setVerse(null);
   db.ref("conectados").on("value",s=>{const n=s.numChildren();$("countPill").textContent=n+(n===1?" conectado":" conectados")});
   const fail=e=>{$("who").textContent="Error: "+e.message};
-  $("next").onclick=()=>{if(!$("next").disabled)ref.update({paso:paso+1}).catch(fail)};
+  $("next").onclick=()=>{if(!$("next").disabled)ref.update({paso:paso+1,versiculo:null}).catch(fail)};
   $("back").onclick=()=>{if(paso>0)ref.update({paso:paso-1}).catch(fail)};
   $("open").onclick=()=>ref.update({abierto:!abierto}).catch(fail);
-  $("reset").onclick=()=>{doneP=[];try{localStorage.removeItem("puntos")}catch(e){}ref.set({abierto:false,paso:0}).catch(fail)};
+  $("reset").onclick=()=>{doneP=[];try{localStorage.removeItem("puntos")}catch(e){}ref.set({abierto:false,paso:0,versiculo:null}).catch(fail)};
 }
 draw();
 }
