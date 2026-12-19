@@ -10,6 +10,6 @@
 2. Toca **Reiniciar todo** antes de que lleguen (lado oculto cerrado, todos al inicio).
 3. Muestra el **QR** del panel. El contador dice cuántos teléfonos están conectados.
 4. Mientras pescan, la red sale vacía. Cuando leas «Echen la red a la derecha de la barca», toca **Abrir el otro lado**: se abre en todos a la vez.
-5. Con Reflexión, Piedras, Árbol y Cierre llevas a todos a esa pantalla.
+5. Tu panel muestra el paso actual, lo que ven en su celular, qué decir y un botón Siguiente. Nadie avanza solo. En la Reflexión tienes tus 5 puntos para ir marcando.
 
 Si un teléfono pierde la conexión, la página sigue sola: el lado oculto se abre 30 segundos después de la primera pesca.
