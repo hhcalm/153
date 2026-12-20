@@ -47,6 +47,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .olist.grow li{background:#4fb47d26}.olist.stone li{background:#8a94a333}
 .timer{font-weight:700;color:var(--dawn)}
 #qr{background:#fff;padding:12px;border-radius:12px;width:fit-content;margin:10px auto}
+#qr .qra .ghost{color:#2a1606;border-color:#2a160640}
 #qr img,#qr canvas{display:block;width:220px;height:220px}
 summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 .err{color:#ffb4a8}
@@ -56,7 +57,8 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 .lk code{font-size:12px;overflow-wrap:anywhere;color:var(--soft)}
 .lk button{width:auto;min-height:40px;margin:0;font-size:14px;padding:6px 12px}
 .lk .bt{display:flex;gap:6px}
-.qrbox[data-on]{background:#fff;border-radius:12px;padding:12px;margin:8px auto;width:fit-content;text-align:center}.qrbox img,.qrbox canvas{display:block;width:200px;height:200px;margin:0 auto}.qrbox p{color:#333;font-size:11px;max-width:200px;overflow-wrap:anywhere;margin:6px 0 0}
+.qrbox[data-on]{background:#fff;border-radius:12px;padding:12px;margin:8px auto;width:fit-content;text-align:center}.qrbox img,.qrbox canvas{display:block;width:200px;height:200px;margin:0 auto}.qra{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}.qra button{width:auto;min-height:40px;margin:0;font-size:14px;padding:6px 10px}.qra .ghost{color:#2a1606;border-color:#2a160640}
+.qrbox p{color:#333;font-size:11px;max-width:200px;overflow-wrap:anywhere;margin:6px 0 0}
 .tin{width:100%;font:16px "Nunito Sans",sans-serif;padding:10px 12px;border-radius:12px;border:2px solid #ffffff30;background:var(--bg);color:var(--ink);min-height:44px;margin:8px 0}
 .cks-wrap{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.ck{display:flex;align-items:center;gap:6px;background:#ffffff10;border-radius:99px;padding:8px 12px;font-size:15px;min-height:40px}.ck input{width:18px;height:18px}
 .newsala{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:12px}
@@ -200,6 +202,26 @@ let VIS=null, OWNER=false, NAMES={}, saveName=()=>{}, editing=null;
 function addSalas(ids){ids.forEach(id=>{if(id!=="_"&&!SALAS.some(x=>(x[0]||"_")===id))SALAS.push([id,"Sala "+id])})}
 const nm=id=>{const n=NAMES[id||"_"];return n&&n.nombre?n.nombre:(SALAS.find(x=>x[0]===id)||[0,"Sala "+id])[1]};
 function setNames(m){NAMES=m||{};addSalas(Object.keys(NAMES));drawSalas()}
+function qrBlob(box){return new Promise(res=>{const c=box.querySelector("canvas"),img=box.querySelector("img");
+  const src=c||img;if(!src)return res(null);
+  const out=document.createElement("canvas"),s=520,pad=40;out.width=s;out.height=s+40;const x=out.getContext("2d");
+  x.fillStyle="#fff";x.fillRect(0,0,out.width,out.height);
+  const draw=()=>{x.drawImage(src,pad,pad,s-pad*2,s-pad*2);x.fillStyle="#333";x.font="16px sans-serif";x.textAlign="center";x.fillText(nm(SALA_QR),s/2,s+12);out.toBlob(res,"image/png")};
+  if(img&&!c&&!img.complete)img.onload=draw;else draw()})}
+let SALA_QR="";
+function addQrActions(box,url){
+  const w=document.createElement("div");w.className="qra";
+  const sh=document.createElement("button");sh.textContent="Compartir imagen";
+  const cp=document.createElement("button");cp.textContent="Copiar imagen";cp.className="ghost";
+  const dl=document.createElement("button");dl.textContent="Descargar";dl.className="ghost";
+  const id=(new URL(url).searchParams.get("sala"))||"";SALA_QR=id;
+  const name="QR "+nm(id).replace(/[^A-Za-z0-9 _-]/g,"")+(url.includes("presentador")?" presentador":" participantes")+".png";
+  sh.onclick=async()=>{const bl=await qrBlob(box);const f=bl&&new File([bl],name,{type:"image/png"});
+    try{if(f&&navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:name,text:url});else throw 0}catch(e){$("copied").textContent="Tu navegador no permite compartir imágenes; usa Descargar o mantén presionado el QR."}};
+  cp.onclick=async()=>{try{const bl=await qrBlob(box);await navigator.clipboard.write([new ClipboardItem({"image/png":bl})]);$("copied").textContent="Imagen del QR copiada: pégala en WhatsApp o en un correo."}catch(e){$("copied").textContent="No se pudo copiar la imagen; usa Descargar o mantén presionado el QR."}};
+  dl.onclick=async()=>{const bl=await qrBlob(box);if(!bl)return;const a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+  w.append(sh,cp,dl);box.appendChild(w);
+}
 function drawSalas(){
   $("ptitle").textContent="Panel · "+nm(SALA);
   const L=SALAS.filter(([id])=>VIS===null?false:VIS==="all"||VIS.includes(id||"_"));
@@ -215,7 +237,8 @@ function drawSalas(){
     if(box.dataset.on){box.textContent="";delete box.dataset.on;b.textContent="QR";return}
     box.dataset.on=1;b.textContent="Ocultar";box.textContent="";
     try{new QRCode(box,{text:b.dataset.u,width:440,height:440,correctLevel:QRCode.CorrectLevel.M})}catch(e){box.textContent="No se pudo dibujar el QR"}
-    const cap=document.createElement("p");cap.className="small";cap.textContent=b.dataset.u;box.appendChild(cap)});
+    const cap=document.createElement("p");cap.className="small";cap.textContent=b.dataset.u;box.appendChild(cap);
+    addQrActions(box,b.dataset.u)});
   document.querySelectorAll(".cp").forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.dataset.u).then(()=>{$("copied").textContent="Copiado: "+b.dataset.u},()=>{$("copied").textContent="No se pudo copiar; mantén presionado el link para copiarlo."})});
 }
 drawSalas();
@@ -227,6 +250,7 @@ const link=new URL("./"+(SALA?"?sala="+SALA:""),location.href).href;
 
 $("url").textContent=link;
 try{new QRCode($("qr"),{text:link,width:440,height:440,correctLevel:QRCode.CorrectLevel.M})}catch(e){$("qr").textContent="No se pudo dibujar el QR"}
+addQrActions($("qr"),link);
 
 function fit(){const f=$("prev"),w=f.parentNode.clientWidth;f.style.transform=`scale(${w/390})`}
 new ResizeObserver(fit).observe(document.body);
