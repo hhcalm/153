@@ -111,7 +111,8 @@ const STEPS=[
   {t:"Inicio",say:"Muestra el <b>QR</b> (abajo) y espera que todos entren. Mira el contador arriba.",next:"Empezar el juego"},
   {t:"Juego de la pesca",say:"Pescan y la red sale vacía. Déjalos <b>1 o 2 minutos</b>. Luego lee en voz alta: <b>«Echen la red a la derecha de la barca»</b> y toca <b>Abrir el otro lado</b>.",next:"Pasar a la reflexión"},
   {t:"Reflexión",say:"Su pantalla queda quieta. Da tu <b>reflexión sobre Pedro</b>: la negación, la pesca y la restauración (Juan 21:15-17).",next:"Pasar a las piedras"},
-  {t:"Piedras al mar",say:"Invítalos a tocar <b>lo que les pesó</b> este año y a soltarlo al mar. Luego eligen sus semillas.",next:"Pasar al árbol"},
+  {t:"Piedras al mar",say:"Invítalos a tocar <b>lo que les pesó</b> este año y a <b>soltarlo al mar</b>. Espera que todos suelten antes de avanzar.",next:"Pasar a las semillas"},
+  {t:"Semillas",say:"Ahora miran hacia adelante: que toquen <b>lo que necesitan para avanzar</b> el próximo año.",next:"Pasar al árbol"},
   {t:"Mi árbol",say:"Tocan fortalezas de sus alumnos y crece el árbol. Pide que <b>algunos lean una hoja</b> en voz alta.",next:"Pasar al cierre"},
   {t:"Cierre",say:"Ellos ven <b>Filipenses 3:13-14</b> en pantalla. Léelo en voz alta y termina con la <b>oración</b> por los alumnos.",next:"Fin"}
 ];
@@ -128,8 +129,9 @@ function drawOpts(){
   const O=window.OPCIONES||{},box=$("opts"),esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
   const list=(title,arr,cls,note)=>`<strong>${title}</strong>${note?`<p class="small" style="margin:2px 0 0">${note}</p>`:""}<ul class="olist ${cls}">${(arr||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
   let h="";
-  if(paso===3)h=list("Piedras que pueden tocar",O.piedras,"stone","Léelas en voz alta para ayudarles a elegir. Lo que eligen es privado.")+list("Semillas (después de soltar al mar)",O.semillas,"grow","");
-  if(paso===4)h=list("Fortalezas para el árbol",O.fortalezas,"grow","Léelas y anímalos a tocar las que ven en sus alumnos.");
+  if(paso===3)h=list("Piedras que pueden tocar",O.piedras,"stone","Léelas en voz alta para ayudarles a elegir. Lo que eligen es privado.");
+  if(paso===4)h=list("Semillas que pueden plantar",O.semillas,"grow","Léelas y anímalos a elegir las que necesitan.");
+  if(paso===5)h=list("Fortalezas para el árbol",O.fortalezas,"grow","Léelas y anímalos a tocar las que ven en sus alumnos.");
   box.innerHTML=h;box.style.display=h?"":"none";
 }
 function drawPoints(){
