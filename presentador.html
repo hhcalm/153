@@ -96,8 +96,8 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="firebase-config.js"></script>
-<script src="versiculos.js"></script>
+<script src="firebase-config.js?v=3"></script>
+<script src="versiculos.js?v=3"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -116,7 +116,7 @@ const POINTS=[
   {t:"La negación",m:3,l:["Prometió que jamás negaría a Jesús y esa misma noche lo negó tres veces. Lloró amargamente.","Días después, ya resucitado Jesús, Pedro volvió a Galilea: «Voy a pescar». Quizás pensaba que ya no servía para el llamado."],v:["lc22","jn3"]},
   {t:"La pesca milagrosa",m:3,l:["Expertos, toda la noche sin nada. Al amanecer, Jesús desde la orilla: «Echad la red a la derecha de la barca». 153 peces y la red no se rompió.","Profesores: eran expertos y trabajaron bien toda la noche. Al escuchar la voz de Jesús, la misma red se llenó. Nuestra red también es buena: a veces solo hay que echarla en otro lado."],v:["jn6","jn11"]},
   {t:"La restauración",m:5,l:["Junto al fuego, tres veces «¿Me amas?», una por cada negación. Sin reproche ni explicaciones. Termina con una misión: «Apacienta mis ovejas».","Alumnos: Jesús miró lo que Pedro podía llegar a ser. No «¿qué le faltó?», sino «¿cuál es la red a la derecha para él?».","Nosotros: también hubo clases que no resultaron. Jesús nos vuelve a llamar y nos confía sus ovejas otro año más.","Con los alumnos, con nosotros mismos y como equipo. Conecta con la red vacía del juego."],v:["jn15"]},
-  {t:"Cierre",m:2,l:["Últimas palabras de Jesús a Pedro en la escena: «Sígueme».","Pensar en silencio en un alumno y orar pidiendo la guía de Jesús para el consejo.","Filipenses 3:13-14: «olvidando ciertamente lo que queda atrás, y extendiéndome a lo que está delante, prosigo a la meta». Muéstralo en pantalla y léanlo juntos."],v:["jn19","fil3"]}
+  {t:"Cierre",m:2,l:["Últimas palabras de Jesús a Pedro en la escena: «Sígueme».","Pensar en silencio en un alumno y orar pidiendo la guía de Jesús para el consejo.","Filipenses 3:13-14: «olvidando ciertamente lo que queda atrás y extendiéndome a lo que está delante, prosigo a la meta». Muéstralo en pantalla y léanlo juntos."],v:["jn19","fil3"]}
 ];
 let doneP=[];try{doneP=JSON.parse(localStorage.getItem("puntos")||"[]")}catch(e){}
 function drawPoints(){
