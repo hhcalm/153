@@ -154,6 +154,7 @@ const STEPS=[
   {t:"Mi árbol",say:"Tocan fortalezas de sus alumnos y crece el árbol. Pide que <b>algunos lean una hoja</b> en voz alta.",next:"Pasar al cierre"},
   {t:"Cierre",say:"Ellos ven <b>Filipenses 3:13-14</b> en pantalla. Léelo en voz alta y termina con la <b>oración</b> por los alumnos.",next:"Fin"}
 ];
+const T0=Date.now();
 let paso=0, abierto=false, lastPrev="", since=Date.now(), verso=null, setVerse=()=>{};
 const POINTS=[
   {t:"Introducción",m:2,l:["«Hace un momento lanzaron la red una y otra vez, y nada. ¿Qué sintieron?» Silencio. «Así se sentía Pedro aquella noche.»","¿Recuerdan a un profesor que creyó en ustedes cuando no les iba bien?"],v:[]},
@@ -261,7 +262,7 @@ function draw(){
   $("stepNum").textContent=`Paso ${paso+1} de ${STEPS.length}`;
   $("nowTitle").textContent=s.t;
   $("say").innerHTML=s.say;
-  const src="./?vista="+paso+(verso?"&v="+verso:"");
+  const src="./?vista="+paso+(verso?"&v="+verso:"")+"&t="+T0;
   if(lastPrev!==src){if(lastPrev.split("&")[0]!==src.split("&")[0])since=Date.now();$("prev").src=src;lastPrev=src;fit()}
   const V=verso&&(window.VERSICULOS||{})[verso];$("vbar").classList.toggle("on",!!V);if(V)$("vbarTxt").textContent="En sus celulares: "+V.ref;
   $("guion").style.display=paso===2?"":"none";if(paso===2)drawPoints();
