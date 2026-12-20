@@ -213,7 +213,8 @@ textarea{min-height:110px;resize:vertical}
 {
 const $=i=>document.getElementById(i);
 const WAIT=30000, N=6, empty=["Nada…","Vacía otra vez","Ni un pez","Siga intentando…","Nada. Las manos cansadas","Otra vez la red vacía","Toda la noche… y nada","Ni uno solo"];
-let S={step:0,casts:0,phase:"idle",left:30,burd:[],released:false,seeds:[],str:[],leaves:[]}, busy=false, tick=null, fresh=-1;
+const FRESH=()=>({step:0,casts:0,phase:"idle",left:30,burd:[],released:false,seeds:[],str:[],leaves:[]});
+let S=FRESH(), busy=false, tick=null, fresh=-1;
 
 function save(){window.claude?.hot?.snapshot(()=>S)}
 function go(n){S.step=n;save();render();scrollTo(0,0)}
@@ -241,6 +242,9 @@ function gate(){
     if(wait)b.disabled=true;else if(id!=="next3")b.disabled=false;
   }
   if(allow>=4)$("next3").disabled=!S.seeds.length;
+  const follow=live||VISTA!==null;
+  $("back").style.display=follow?"none":"";
+  if(follow&&allow<4)$("next3").textContent="Sus semillas se plantarán al avanzar";
 }
 
 
@@ -339,7 +343,12 @@ try{
     db.ref("culto").on("value",snap=>{
       const v=snap.val()||{};live=true;open=!!v.abierto;
       allow=typeof v.paso==="number"?v.paso:0;showVerse(v.versiculo);
-      if(allow>S.step&&allow<N)go(allow);else render();
+      if(allow<N&&allow!==S.step){
+        if(allow===0)S=FRESH();
+        if(allow===4&&S.step!==4)fresh=0;
+        busy=false;$("netL").classList.remove("down");$("netR").classList.remove("down");
+        go(allow);
+      }else render();
     });
   }
 }catch(e){live=false}

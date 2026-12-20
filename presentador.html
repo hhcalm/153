@@ -76,6 +76,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
     <button id="open" style="display:none">Abrir el otro lado</button>
     <button id="next"></button>
     <p class="small" id="hint" style="text-align:center;margin:0"></p>
+    <button class="ghost" id="back">← Volver</button>
 
     <details class="card">
       <summary>QR para los profesores</summary>
@@ -85,7 +86,6 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 
     <details class="card">
       <summary>Más opciones</summary>
-      <button class="ghost" id="back">Retroceder un paso</button>
       <button class="ghost" id="reset">Reiniciar todo (antes de empezar)</button>
       <button class="ghost" id="logout">Salir</button>
     </details>
@@ -164,6 +164,7 @@ function draw(){
   $("next").textContent=last?"Último paso":`Siguiente: ${STEPS[paso+1].t} →`;
   $("hint").textContent=blocked?"Primero abre el otro lado para que pesquen.":last?"":"Solo avanza cuando termines este momento.";
   $("back").disabled=paso===0;
+  $("back").textContent=paso>0?`← Volver a: ${STEPS[paso-1].t}`+(paso===1?" (reinicia sus pantallas)":""):"← Volver";
 }
 
 if(!cfg||!cfg.apiKey||/^PEGA/.test(cfg.apiKey)){
