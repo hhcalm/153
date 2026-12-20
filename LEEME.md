@@ -13,3 +13,4 @@
 5. Tu panel muestra el paso actual, lo que ven en su celular, qué decir y un botón Siguiente. Nadie avanza solo. En la Reflexión tienes tus 5 puntos para ir marcando.
 
 Si un teléfono pierde la conexión, la página sigue sola: el lado oculto se abre 30 segundos después de la primera pesca.
+6. En la Reflexión, cada punto tiene botones «Mostrar …» para poner un versículo en todos los celulares; «Ocultar» lo quita. Al tocar Siguiente se oculta solo.

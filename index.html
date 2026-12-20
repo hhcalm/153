@@ -102,7 +102,7 @@ textarea{min-height:110px;resize:vertical}
   <button id="cast">Lanzar la red</button>
   <button id="other" aria-label="Otro lado de la barca"></button></div>
   <p class="msg" id="msg" aria-live="polite">La noche está tranquila…</p>
-  <div class="guide" id="guide">«Echad la red a la mano derecha del barco, y hallaréis.»<br><span class="ref">Juan 21:6 · Reina-Valera 1909</span></div>
+  <div class="guide" id="guide">«Echad la red a la derecha de la barca, y hallaréis.»<br><span class="ref">Juan 21:6 · Reina-Valera 1960</span></div>
   <button id="next1" style="display:none">Continuar</button>
 </section>
 
@@ -147,7 +147,8 @@ textarea{min-height:110px;resize:vertical}
   <p class="small">Solo usted lo ve. No se guarda ni se envía.</p>
   <button id="let" disabled>Soltar al mar</button>
   <div class="after" id="after">
-    <p class="ref" style="margin-top:22px">Jesús no le recordó a Pedro sus negaciones: le dio una misión.</p>
+    <p class="ref" style="margin-top:22px">«Olvidando ciertamente lo que queda atrás…» Filipenses 3:13</p>
+    <p class="small">Jesús no le recordó a Pedro sus negaciones: le dio una misión.</p>
     <p><strong>Ahora mire hacia adelante.</strong> ¿Qué necesita para avanzar? Toque las semillas que quiera plantar.</p>
     <div class="chips" id="seeds"></div>
     <button id="next3" disabled>Plantar en mi árbol</button>
@@ -182,8 +183,9 @@ textarea{min-height:110px;resize:vertical}
 
 <!-- 5 · Cierre -->
 <section class="step" data-step="5">
-  <p class="big">«Y dicho esto, dícele: <em>Sígueme.</em>»</p>
-  <p class="ref">Juan 21:19 · Reina-Valera 1909</p>
+  <p class="big">«…olvidando ciertamente lo que queda atrás, y extendiéndome a lo que está delante, <em>prosigo a la meta.</em>»</p>
+  <p class="ref">Filipenses 3:13-14 · Reina-Valera 1960</p>
+  <p class="small">Y a Pedro, Jesús le dijo: «Sígueme» (Juan 21:19).</p>
   <div class="card"><p style="margin:0">Entremos al consejo mirando a cada alumno como Jesús miró a Pedro: por todo lo que todavía puede llegar a ser.</p></div>
   <button class="ghost" id="back">Ver mi árbol otra vez</button>
 </section>
@@ -193,12 +195,15 @@ textarea{min-height:110px;resize:vertical}
 <style>
 #verse{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:24px;background:#071120ee;backdrop-filter:blur(4px)}
 #verse.on{display:flex;animation:in .5s ease}
-#verse .vcard{max-width:520px;width:100%;background:var(--deep);border:2px solid var(--dawn);border-radius:22px;padding:24px 22px}
+#verse .vcard{max-width:520px;width:100%;max-height:88vh;overflow-y:auto;background:var(--deep);border:2px solid var(--dawn);border-radius:22px;padding:24px 22px}
 #verse .vref{color:var(--dawn);font-weight:700;font-size:15px;margin:0 0 10px}
-#verse .vtxt{font-family:Lora,Georgia,serif;font-size:clamp(20px,5.6vw,28px);line-height:1.35;margin:0 0 14px}
+#verse .vtxt{font-family:Lora,Georgia,serif;font-size:clamp(19px,5.2vw,26px);line-height:1.35;margin:0 0 14px;white-space:pre-line}
+#verse .vhl{background:#f2a65a33;color:#ffd9a8;border-radius:6px;padding:0 3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#verse .vnum{font-family:"Nunito Sans",sans-serif;font-weight:800;color:var(--dawn);font-size:.8em}
+#verse .vtxt.long{font-size:clamp(16px,4.3vw,20px);line-height:1.3}
 #verse .vsrc{font-size:13px;color:var(--soft);margin:0}
 </style>
-<div id="verse" role="dialog" aria-live="polite" aria-label="Versículo"><div class="vcard"><p class="vref" id="vref"></p><p class="vtxt" id="vtxt"></p><p class="vsrc">Reina-Valera 1909</p></div></div>
+<div id="verse" role="dialog" aria-live="polite" aria-label="Versículo"><div class="vcard"><p class="vref" id="vref"></p><p class="vtxt" id="vtxt"></p><p class="vsrc" id="vsrc">Reina-Valera 1995</p></div></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -257,7 +262,7 @@ $("other").onclick=()=>{
 $("next1").onclick=()=>tryGo(2);
 $("next2").onclick=()=>tryGo(3);
 
-const BURD=["Una clase que no resultó","Un alumno al que no llegué","Un curso difícil","Falta de tiempo","Cansancio","Una meta que no cumplí","Un conflicto","Sentir que no avancé"];
+const BURD=["Una clase que quiero mejorar","Un alumno que me costó alcanzar","Un curso desafiante","El tiempo que no alcanzó","El cansancio del año","Una meta que sigue pendiente","Una relación por sanar","Un año que se hizo cuesta arriba"];
 const SEED=["Trabajar en equipo","Pedir ayuda","Conocer mejor a mis alumnos","Probar nuevas estrategias","Orar por mis alumnos","Celebrar logros pequeños","Más paciencia","Escuchar más"];
 const STR=["Perseverancia","Creatividad","Compañerismo","Respeto","Alegría","Esfuerzo","Curiosidad","Fe","Solidaridad","Responsabilidad"];
 function chips(id,list,sel,cls,fn){
@@ -315,7 +320,11 @@ const VISTA=new URLSearchParams(location.search).get("vista");
 function showVerse(id){
   const v=(window.VERSICULOS||{})[id];
   $("verse").classList.toggle("on",!!v);
-  if(v){$("vref").textContent=v.ref;$("vtxt").textContent=v.texto}
+  if(v){$("vref").textContent=v.ref;const vt=$("vtxt");vt.textContent="";
+    const add=(txt,parent)=>txt.split(/(\d+)/).forEach((part,i)=>{if(!part)return;if(i%2){const b=document.createElement("b");b.className="vnum";b.textContent=part;parent.appendChild(b)}else parent.appendChild(document.createTextNode(part))});
+    const h=v.resaltar,k=h?v.texto.indexOf(h):-1;
+    if(k<0)add(v.texto,vt);else{add(v.texto.slice(0,k),vt);const m=document.createElement("span");m.className="vhl";m.textContent=h;vt.appendChild(m);add(v.texto.slice(k+h.length),vt)}
+    $("vtxt").classList.toggle("long",v.texto.length>380);$("vsrc").textContent=window.VERSION_BIBLIA||""}
 }
 try{
   const cfg=window.FIREBASE_CONFIG;
