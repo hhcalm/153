@@ -14,3 +14,9 @@
 
 Si un teléfono pierde la conexión, la página sigue sola: el lado oculto se abre 30 segundos después de la primera pesca.
 6. En la Reflexión, cada punto tiene botones «Mostrar …» para poner un versículo en todos los celulares; «Ocultar» lo quita. Al tocar Siguiente se oculta solo.
+
+## Salas y presentadores
+- Cada grupo tiene su link: participantes `https://hhcalm.github.io/153/?sala=2` y presentador `https://hhcalm.github.io/153/presentador.html?sala=2` (el Grupo 1 no lleva ?sala).
+- En el panel: «Salas y links» muestra y copia los links de cada grupo; «+ Crear» agrega salas nuevas.
+- «Presentadores» (solo adminheraldoabdi@gmail.com): agrega correos y elige qué salas puede guiar cada uno.
+- Requiere las reglas de `database.rules.json` pegadas una vez en Firebase.

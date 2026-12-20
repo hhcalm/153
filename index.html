@@ -357,6 +357,8 @@ $("back").onclick=()=>go(5);
 let live=false, open=false, allow=99;
 function canRight(){return live?open:(!!S.t0&&Date.now()-S.t0>=WAIT)}
 const VISTA=new URLSearchParams(location.search).get("vista");
+const SALA=((new URLSearchParams(location.search).get("sala")||"").toLowerCase().match(/^[a-z0-9-]{1,20}$/)||[""])[0];
+const RUTA=SALA?"salas/"+SALA:"culto", RUTA_CON=SALA?"conectados_salas/"+SALA:"conectados";
 function showVerse(id){
   const v=(window.VERSICULOS||{})[id];
   $("verse").classList.toggle("on",!!v);
@@ -374,9 +376,9 @@ try{
     const db=firebase.database();
     db.ref(".info/connected").on("value",c=>{
       if(c.val()!==true)return;
-      const me=db.ref("conectados").push();me.onDisconnect().remove();me.set(true);
+      const me=db.ref(RUTA_CON).push();me.onDisconnect().remove();me.set(true);
     });
-    db.ref("culto").on("value",snap=>{
+    db.ref(RUTA).on("value",snap=>{
       const v=snap.val()||{};live=true;open=!!v.abierto;
       allow=typeof v.paso==="number"?v.paso:0;showVerse(v.versiculo);
       if(allow<N&&allow!==S.step){

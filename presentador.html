@@ -50,11 +50,25 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #qr img,#qr canvas{display:block;width:220px;height:220px}
 summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 .err{color:#ffb4a8}
+.salas{display:flex;gap:6px;margin:10px 0 4px;overflow-x:auto}.sala{flex:none;padding:8px 14px;border-radius:99px;border:2px solid #ffffff30;color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;min-height:40px;display:flex;align-items:center}.sala.on{background:var(--dawn);border-color:var(--dawn);color:#2a1606}
+.srow{border-top:1px solid #ffffff18;padding:10px 0}.srow.cur strong{color:var(--dawn)}
+.lk{display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:6px}
+.lk code{font-size:12px;overflow-wrap:anywhere;color:var(--soft)}
+.lk button{width:auto;min-height:40px;margin:0;font-size:14px;padding:6px 12px}
+.lk .bt{display:flex;gap:6px}
+.qrbox[data-on]{background:#fff;border-radius:12px;padding:12px;margin:8px auto;width:fit-content;text-align:center}.qrbox img,.qrbox canvas{display:block;width:200px;height:200px;margin:0 auto}.qrbox p{color:#333;font-size:11px;max-width:200px;overflow-wrap:anywhere;margin:6px 0 0}
+.tin{width:100%;font:16px "Nunito Sans",sans-serif;padding:10px 12px;border-radius:12px;border:2px solid #ffffff30;background:var(--bg);color:var(--ink);min-height:44px;margin:8px 0}
+.cks-wrap{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.ck{display:flex;align-items:center;gap:6px;background:#ffffff10;border-radius:99px;padding:8px 12px;font-size:15px;min-height:40px}.ck input{width:18px;height:18px}
+.newsala{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:12px}
+.newsala input{font:16px "Nunito Sans",sans-serif;padding:10px 12px;border-radius:12px;border:2px solid #ffffff30;background:var(--bg);color:var(--ink);min-height:44px}
+.newsala button{width:auto;margin:0}
+.salas{display:flex;gap:6px;margin:10px 0 4px;overflow-x:auto}.sala{flex:none;padding:8px 14px;border-radius:99px;border:2px solid #ffffff30;color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;min-height:40px;display:flex;align-items:center}.sala.on{background:var(--dawn);border-color:var(--dawn);color:#2a1606}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><h1>Panel del culto</h1><span class="pill" id="countPill">0 conectados</span></div>
+  <div class="top"><h1 id="ptitle">Panel del culto</h1><span class="pill" id="countPill">0 conectados</span></div>
+  <nav id="salas" class="salas"></nav>
   <p class="small" id="who">Conectando…</p>
   <button id="login" style="display:none">Entrar con Google</button>
 
@@ -88,6 +102,27 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
       <p class="small" id="url" style="text-align:center;word-break:break-all"></p>
     </details>
 
+    <details class="card" id="salasCard">
+      <summary>Salas y links</summary>
+      <p class="small" style="margin-top:0">Cada grupo tiene su link para participantes (el del QR) y su link para el presentador que lo guiará.</p>
+      <div id="salaList"></div>
+      <div class="newsala" id="newSalaWrap" style="display:none"><input id="newSala" maxlength="20" placeholder="Nombre de nueva sala (ej. media)" aria-label="Nombre de nueva sala"><button id="addSala">+ Crear</button></div>
+      <p class="small" id="copied" aria-live="polite" style="min-height:20px;margin:6px 0 0"></p>
+    </details>
+
+    <details class="card" id="adminCard" style="display:none">
+      <summary>Presentadores</summary>
+      <p class="small" style="margin-top:0">Autoriza a otras personas a guiar grupos con su propia cuenta de Google. Solo tú ves esta sección.</p>
+      <div id="adminList"></div>
+      <div class="srow">
+        <strong>Agregar presentador</strong>
+        <input id="adminEmail" type="email" class="tin" placeholder="correo@gmail.com" aria-label="Correo del presentador">
+        <div id="adminSalas" class="cks-wrap"></div>
+        <button id="adminSave">Guardar presentador</button>
+        <p class="small" id="adminMsg" aria-live="polite" style="min-height:20px;margin:4px 0 0"></p>
+      </div>
+    </details>
+
     <details class="card">
       <summary>Más opciones</summary>
       <button class="ghost" id="reset">Reiniciar todo (antes de empezar)</button>
@@ -106,6 +141,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 <script>
 {
 const $=i=>document.getElementById(i);
+const SALA=((new URLSearchParams(location.search).get("sala")||"").toLowerCase().match(/^[a-z0-9-]{1,20}$/)||[""])[0];
 const cfg=window.FIREBASE_CONFIG;
 const STEPS=[
   {t:"Inicio",say:"Muestra el <b>QR</b> (abajo) y espera que todos entren. Mira el contador arriba.",next:"Empezar el juego"},
@@ -124,7 +160,7 @@ const POINTS=[
   {t:"La restauración",m:5,l:["Junto al fuego, tres veces «¿Me amas?», una por cada negación. Sin reproche ni explicaciones. Termina con una misión: «Apacienta mis ovejas».","Alumnos: Jesús miró lo que Pedro podía llegar a ser. No «¿qué le faltó?», sino «¿cuál es la red a la derecha para él?».","Nosotros: también hubo clases que no resultaron. Jesús nos vuelve a llamar y nos confía sus ovejas otro año más.","Con los alumnos, con nosotros mismos y como equipo. Conecta con la red vacía del juego."],v:["jn15"]},
   {t:"Cierre",m:2,l:["Últimas palabras de Jesús a Pedro en la escena: «Sígueme».","Pensar en silencio en un alumno y orar pidiendo la guía de Jesús para el consejo.","Filipenses 3:13-14: «olvidando ciertamente lo que queda atrás y extendiéndome a lo que está delante, prosigo a la meta». Muéstralo en pantalla y léanlo juntos."],v:["jn19","fil3"]}
 ];
-let doneP=[];try{doneP=JSON.parse(localStorage.getItem("puntos")||"[]")}catch(e){}
+let doneP=[];try{doneP=JSON.parse(localStorage.getItem("puntos"+SALA)||"[]")}catch(e){}
 function drawOpts(){
   const O=window.OPCIONES||{},box=$("opts"),esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
   const list=(title,arr,cls,note)=>`<strong>${title}</strong>${note?`<p class="small" style="margin:2px 0 0">${note}</p>`:""}<ul class="olist ${cls}">${(arr||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
@@ -140,7 +176,7 @@ function drawPoints(){
   POINTS.forEach((pt,i)=>{
     const b=document.createElement("button");b.className="pt"+(doneP.includes(i)?" done":"")+(i===cur?" cur":"");
     b.innerHTML=`<i>${doneP.includes(i)?"✓":i+1}</i><span>${pt.t}${pt.l.map(x=>`<small>${x}</small>`).join("")}</span><em>${pt.m} min</em>`;
-    b.onclick=()=>{const k=doneP.indexOf(i);k<0?doneP.push(i):doneP.splice(k,1);try{localStorage.setItem("puntos",JSON.stringify(doneP))}catch(e){}drawPoints()};
+    b.onclick=()=>{const k=doneP.indexOf(i);k<0?doneP.push(i):doneP.splice(k,1);try{localStorage.setItem("puntos"+SALA,JSON.stringify(doneP))}catch(e){}drawPoints()};
     box.appendChild(b);
     if(pt.v.length){
       const w=document.createElement("div");w.className="vbtns";
@@ -153,7 +189,42 @@ function drawPoints(){
 }
 setInterval(()=>{const s=Math.floor((Date.now()-since)/1000);$("elapsed").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0")},1000);
 
-const link=new URL("./",location.href).href;
+const RUTA=SALA?"salas/"+SALA:"culto", RUTA_CON=SALA?"conectados_salas/"+SALA:"conectados";
+let extra=[];try{extra=JSON.parse(localStorage.getItem("salasExtra")||"[]").filter(x=>/^[a-z0-9-]{1,20}$/.test(x))}catch(e){}
+if(SALA&&!["2","3","4"].includes(SALA)&&!extra.includes(SALA))extra.push(SALA);
+const SALAS=[["","Grupo 1"],["2","Grupo 2"],["3","Grupo 3"],["4","Grupo 4"],...extra.map(x=>[x,"Sala "+x])];
+const base=new URL("./",location.href).href;
+const urlP=id=>base+(id?"?sala="+id:""), urlA=id=>base+"presentador.html"+(id?"?sala="+id:"");
+const esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+let VIS=null, OWNER=false, NAMES={}, saveName=()=>{}, editing=null;
+function addSalas(ids){ids.forEach(id=>{if(id!=="_"&&!SALAS.some(x=>(x[0]||"_")===id))SALAS.push([id,"Sala "+id])})}
+const nm=id=>{const n=NAMES[id||"_"];return n&&n.nombre?n.nombre:(SALAS.find(x=>x[0]===id)||[0,"Sala "+id])[1]};
+function setNames(m){NAMES=m||{};addSalas(Object.keys(NAMES));drawSalas()}
+function drawSalas(){
+  $("ptitle").textContent="Panel · "+nm(SALA);
+  const L=SALAS.filter(([id])=>VIS===null?false:VIS==="all"||VIS.includes(id||"_"));
+  $("salas").innerHTML=L.length>1?L.map(([id])=>`<a class="sala${id===SALA?" on":""}" href="?${id?"sala="+id:""}">${esc(nm(id))}</a>`).join(""):"";
+  $("salaList").innerHTML=L.map(([id])=>`<div class="srow${id===SALA?" cur":""}" data-id="${id}">
+    ${editing===id?`<div class="newsala"><input class="rn" maxlength="30" value="${esc(nm(id))}" aria-label="Nuevo nombre"><button class="rns">Guardar</button></div>`
+      :`<div class="top"><strong>${esc(nm(id))}${id===SALA?" · estás aquí":""}</strong>${OWNER?`<button class="ghost rne" style="width:auto;min-height:40px;margin:0;font-size:14px">Renombrar</button>`:""}</div>`}
+    <div class="lk"><span class="small">Participantes</span><code>${urlP(id)}</code><span class="bt"><button class="cp" data-u="${urlP(id)}">Copiar</button><button class="qrb ghost" data-u="${urlP(id)}">QR</button></span></div><div class="qrbox"></div>
+    <div class="lk"><span class="small">Presentador</span><code>${urlA(id)}</code><span class="bt"><button class="cp" data-u="${urlA(id)}">Copiar</button><button class="qrb ghost" data-u="${urlA(id)}">QR</button></span></div><div class="qrbox"></div></div>`).join("");
+  document.querySelectorAll(".rne").forEach(b=>b.onclick=()=>{editing=b.closest(".srow").dataset.id;drawSalas();const i=document.querySelector(".rn");i&&i.focus()});
+  document.querySelectorAll(".rns").forEach(b=>b.onclick=()=>{const id=b.closest(".srow").dataset.id,v=document.querySelector(".rn").value.trim().slice(0,30);editing=null;if(v)saveName(id,v);drawSalas()});
+  document.querySelectorAll(".qrb").forEach(b=>b.onclick=()=>{const box=b.closest(".lk").nextElementSibling;
+    if(box.dataset.on){box.textContent="";delete box.dataset.on;b.textContent="QR";return}
+    box.dataset.on=1;b.textContent="Ocultar";box.textContent="";
+    try{new QRCode(box,{text:b.dataset.u,width:440,height:440,correctLevel:QRCode.CorrectLevel.M})}catch(e){box.textContent="No se pudo dibujar el QR"}
+    const cap=document.createElement("p");cap.className="small";cap.textContent=b.dataset.u;box.appendChild(cap)});
+  document.querySelectorAll(".cp").forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.dataset.u).then(()=>{$("copied").textContent="Copiado: "+b.dataset.u},()=>{$("copied").textContent="No se pudo copiar; mantén presionado el link para copiarlo."})});
+}
+drawSalas();
+$("addSala").onclick=()=>{const raw=$("newSala").value.trim().slice(0,30),v=raw.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,20);
+  if(!v){$("newSala").focus();return}
+  if(!extra.includes(v)&&!["2","3","4"].includes(v)){extra.push(v);try{localStorage.setItem("salasExtra",JSON.stringify(extra))}catch(e){}}
+  Promise.resolve(saveName(v,raw)).finally(()=>{location.search="?sala="+v})};
+const link=new URL("./"+(SALA?"?sala="+SALA:""),location.href).href;
+
 $("url").textContent=link;
 try{new QRCode($("qr"),{text:link,width:440,height:440,correctLevel:QRCode.CorrectLevel.M})}catch(e){$("qr").textContent="No se pudo dibujar el QR"}
 
@@ -187,25 +258,62 @@ if(!cfg||!cfg.apiKey||/^PEGA/.test(cfg.apiKey)){
   $("who").innerHTML='<span class="err">Falta la configuración de Firebase.</span>';
 }else{
   firebase.initializeApp(cfg);
-  const auth=firebase.auth(), db=firebase.database(), ref=db.ref("culto");
+  const auth=firebase.auth(), db=firebase.database(), ref=db.ref(RUTA);
   $("login").onclick=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{$("who").textContent="No se pudo entrar: "+e.message});
   $("logout").onclick=()=>auth.signOut();
-  auth.onAuthStateChanged(u=>{
-    const ok=!!u&&u.email===window.PRESENTADOR;
+  saveName=(id,n)=>db.ref("salasInfo/"+(id||"_")).set({nombre:n}).catch(fail);
+  const DUENO=window.PRESENTADOR, KEY=e=>String(e||"").toLowerCase().replace(/\./g,","), SK=SALA||"_";
+  function showPanel(u,ok,msg){
     $("login").style.display=ok?"none":"";
     $("panel").style.display=ok?"":"none";
-    $("who").textContent=!u?"Entra con tu cuenta de Google para guiar la actividad.":ok?u.email:"La cuenta "+u.email+" no es la del presentador.";
+    $("who").textContent=msg;
     if(ok)fit();
+  }
+  auth.onAuthStateChanged(u=>{
+    if(!u){VIS=null;drawSalas();showPanel(u,false,"Entra con tu cuenta de Google para guiar la actividad.");$("adminCard").style.display="none";return}
+    const email=(u.email||"").toLowerCase();
+    db.ref("salasInfo").on("value",s=>setNames(s.val()),()=>{});
+    if(email===DUENO){OWNER=true;VIS="all";drawSalas();$("newSalaWrap").style.display="";showPanel(u,true,email+" · administrador");$("adminCard").style.display="";loadAdmins();return}
+    $("adminCard").style.display="none";
+    db.ref("presentadores/"+KEY(email)).once("value").then(s=>{
+      const v=s.val()||{},ok=v.todas===true||(v.salas&&v.salas[SK]===true);
+      VIS=v.todas===true?"all":Object.keys(v.salas||{});addSalas(VIS==="all"?[]:VIS);drawSalas();$("newSalaWrap").style.display="none";
+      showPanel(u,ok,ok?email:"La cuenta "+email+" no está autorizada para este grupo. Pide al administrador que te asigne.");
+    }).catch(()=>showPanel(u,false,"La cuenta "+email+" no está autorizada."));
   });
+  // Administración de presentadores (solo el dueño)
+  function loadAdmins(){
+    db.ref("presentadores").on("value",s=>{
+      const all=s.val()||{},box=$("adminList");box.textContent="";
+      Object.values(all).forEach(v=>addSalas(Object.keys((v&&v.salas)||{})));drawSalas();
+      const keys=Object.keys(all);
+      if(!keys.length){box.innerHTML='<p class="small">Todavía no hay otros presentadores.</p>';}
+      keys.forEach(k=>{const v=all[k]||{},row=document.createElement("div");row.className="srow";
+        const salas=v.todas?"Todas las salas":Object.keys(v.salas||{}).map(x=>(SALAS.find(y=>(y[0]||"_")===x)||[0,"Sala "+x])[1]).join(", ")||"Sin salas";
+        const t=document.createElement("strong");t.textContent=v.email||k.replace(/,/g,".");
+        const d=document.createElement("p");d.className="small";d.style.margin="2px 0 6px";d.textContent=salas;
+        const del=document.createElement("button");del.className="ghost";del.textContent="Quitar";del.style.cssText="width:auto;min-height:40px;margin:0";
+        del.onclick=()=>{if(del.dataset.c){db.ref("presentadores/"+k).remove().catch(fail)}else{del.dataset.c=1;del.textContent="¿Seguro? Toca otra vez"}};
+        row.append(t,d,del);box.appendChild(row);});
+    });
+    $("adminSalas").innerHTML=`<label class="ck"><input type="checkbox" id="ckTodas"> Todas las salas</label>`+SALAS.map(([id,t])=>`<label class="ck"><input type="checkbox" class="cks" value="${id||"_"}"> ${t}</label>`).join("");
+  }
+  $("adminSave").onclick=()=>{
+    const email=$("adminEmail").value.trim().toLowerCase();
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){$("adminMsg").textContent="Escribe un correo válido.";return}
+    const todas=$("ckTodas").checked,salas={};document.querySelectorAll(".cks:checked").forEach(c=>salas[c.value]=true);
+    if(!todas&&!Object.keys(salas).length){$("adminMsg").textContent="Marca al menos una sala.";return}
+    db.ref("presentadores/"+KEY(email)).set({email,todas,salas}).then(()=>{$("adminMsg").textContent="Guardado: "+email;$("adminEmail").value="";document.querySelectorAll("#adminSalas input").forEach(c=>c.checked=false)}).catch(e=>{$("adminMsg").textContent="No se pudo guardar: "+e.message});
+  };
   ref.on("value",s=>{const v=s.val()||{};paso=typeof v.paso==="number"?v.paso:0;abierto=!!v.abierto;verso=v.versiculo||null;draw()});
   setVerse=id=>ref.update({versiculo:id}).catch(fail);
   $("vhide").onclick=()=>setVerse(null);
-  db.ref("conectados").on("value",s=>{const n=s.numChildren();$("countPill").textContent=n+(n===1?" conectado":" conectados")});
+  db.ref(RUTA_CON).on("value",s=>{const n=s.numChildren();$("countPill").textContent=n+(n===1?" conectado":" conectados")});
   const fail=e=>{$("who").textContent="Error: "+e.message};
   $("next").onclick=()=>{if(!$("next").disabled)ref.update({paso:paso+1,versiculo:null}).catch(fail)};
   $("back").onclick=()=>{if(paso>0)ref.update({paso:paso-1}).catch(fail)};
   $("open").onclick=()=>ref.update({abierto:!abierto}).catch(fail);
-  $("reset").onclick=()=>{doneP=[];try{localStorage.removeItem("puntos")}catch(e){}ref.set({abierto:false,paso:0,versiculo:null}).catch(fail)};
+  $("reset").onclick=()=>{doneP=[];try{localStorage.removeItem("puntos"+SALA)}catch(e){}ref.set({abierto:false,paso:0,versiculo:null}).catch(fail)};
 }
 draw();
 }

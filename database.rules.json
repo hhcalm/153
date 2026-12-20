@@ -1,16 +1,41 @@
 {
   "rules": {
+    "presentadores": {
+      ".read": "auth != null && auth.token.email.toLowerCase() === 'adminheraldoabdi@gmail.com'",
+      ".write": "auth != null && auth.token.email.toLowerCase() === 'adminheraldoabdi@gmail.com'",
+      "$k": {
+        ".read": "auth != null && auth.token.email.toLowerCase().replace('.', ',') === $k"
+      }
+    },
     "culto": {
       ".read": true,
-      ".write": "auth != null && auth.token.email === 'adminheraldoabdi@gmail.com' && auth.token.email_verified === true"
+      ".write": "auth != null && auth.token.email_verified === true && (auth.token.email.toLowerCase() === 'adminheraldoabdi@gmail.com' || root.child('presentadores').child(auth.token.email.toLowerCase().replace('.', ',')).child('todas').val() === true || root.child('presentadores').child(auth.token.email.toLowerCase().replace('.', ',')).child('salas').child('_').val() === true)"
+    },
+    "salas": {
+      "$sala": {
+        ".read": true,
+        ".write": "auth != null && auth.token.email_verified === true && (auth.token.email.toLowerCase() === 'adminheraldoabdi@gmail.com' || root.child('presentadores').child(auth.token.email.toLowerCase().replace('.', ',')).child('todas').val() === true || root.child('presentadores').child(auth.token.email.toLowerCase().replace('.', ',')).child('salas').child($sala).val() === true)"
+      }
     },
     "conectados": {
       ".read": true,
-      ".write": "auth != null && auth.token.email === 'adminheraldoabdi@gmail.com'",
       "$id": {
         ".write": true,
         ".validate": "newData.isBoolean()"
       }
+    },
+    "conectados_salas": {
+      "$sala": {
+        ".read": true,
+        "$id": {
+          ".write": true,
+          ".validate": "newData.isBoolean()"
+        }
+      }
+    },
+    "salasInfo": {
+      ".read": "auth != null",
+      ".write": "auth != null && auth.token.email.toLowerCase() === 'adminheraldoabdi@gmail.com'"
     }
   }
 }
