@@ -240,6 +240,7 @@ textarea{min-height:110px;resize:vertical}
 {
 const $=i=>document.getElementById(i);
 const WAIT=30000, N=7, empty=["Nada…","Vacía otra vez","Ni un pez","Siga intentando…","Nada. Las manos cansadas","Otra vez la red vacía","Toda la noche… y nada","Ni uno solo"];
+let TIM=[];const later=(f,ms)=>{const id=setTimeout(f,ms);TIM.push(id);return id},every=(f,ms)=>{const id=setInterval(f,ms);TIM.push(id);return id};
 const FRESH=()=>({step:0,casts:0,phase:"idle",left:30,burd:[],released:false,seeds:[],str:[],leaves:[]});
 let S=FRESH(), busy=false, tick=null, fresh=-1;
 
@@ -282,13 +283,13 @@ $("cast").onclick=()=>{
   S.phase="fishing";if(!S.t0)S.t0=Date.now();
   S.casts++;save();
   const n=$("netL");n.classList.add("down");$("msg").textContent="Lanzando…";$("cast").disabled=true;
-  setTimeout(()=>n.classList.remove("down"),1000);
-  setTimeout(()=>{busy=false;$("cast").disabled=false;$("msg").textContent=empty[(S.casts-1)%empty.length];},1700);
+  later(()=>n.classList.remove("down"),1000);
+  later(()=>{busy=false;$("cast").disabled=false;$("msg").textContent=empty[(S.casts-1)%empty.length];},1700);
 };
 $("other").onclick=()=>{
   if(busy||S.phase==="full"||!canRight())return;busy=true;$("cast").disabled=true;const n=$("netR");n.classList.add("down");$("msg").textContent="La red se pone pesada…";
-  setTimeout(()=>{S.phase="full";save();$("scene").classList.add("full","dawn");n.classList.remove("down");
-    let c=0;const t=setInterval(()=>{c=Math.min(153,c+7);$("fishN").textContent=c+" peces";if(c>=153){clearInterval(t);render()}},40)},1300);
+  later(()=>{S.phase="full";save();$("scene").classList.add("full","dawn");n.classList.remove("down");
+    let c=0;const t=every(()=>{c=Math.min(153,c+7);$("fishN").textContent=c+" peces";if(c>=153){clearInterval(t);render()}},40)},1300);
 };
 $("next1").onclick=()=>tryGo(2);
 $("next2").onclick=()=>tryGo(3);
@@ -318,8 +319,8 @@ function render3(){
 }
 $("let").onclick=()=>{
   const svg=$("stones").closest("svg");svg.classList.add("drop");$("let").disabled=true;
-  setTimeout(()=>{$("boat").style.transform="translateY(0)"},700);
-  setTimeout(()=>{S.burd=[];S.released=true;svg.classList.remove("drop");save();drawStones();render3()},1600);
+  later(()=>{$("boat").style.transform="translateY(0)"},700);
+  later(()=>{S.burd=[];S.released=true;svg.classList.remove("drop");save();drawStones();render3()},1600);
 };
 $("next3").onclick=()=>tryGo(4);
 $("nextS").onclick=()=>{if(5>allow||!S.seeds.length)return;fresh=0;go(5)};
@@ -354,7 +355,16 @@ $("next4").onclick=()=>tryGo(6);
 $("back").onclick=()=>go(5);
 
 // Señal en vivo desde el panel del presentador (Firebase)
-let live=false, open=false, allow=99;
+let live=false, open=false, allow=99, lastReset=null;
+function resetAll(){
+  TIM.forEach(id=>{clearTimeout(id);clearInterval(id)});TIM=[];
+  S=FRESH();busy=false;fresh=-1;
+  $("netL").classList.remove("down");$("netR").classList.remove("down");
+  $("scene").classList.remove("full","dawn");$("cast").disabled=false;
+  $("msg").textContent="La noche está tranquila…";
+  $("stones").closest("svg").classList.remove("drop");$("boat").style.transform="";
+  save();
+}
 function canRight(){return live?open:(!!S.t0&&Date.now()-S.t0>=WAIT)}
 const VISTA=new URLSearchParams(location.search).get("vista");
 const SALA=((new URLSearchParams(location.search).get("sala")||"").toLowerCase().match(/^[a-z0-9-]{1,20}$/)||[""])[0];
@@ -380,11 +390,12 @@ try{
     });
     db.ref(RUTA).on("value",snap=>{
       const v=snap.val()||{};live=true;open=!!v.abierto;
+      if(v.reinicio!==undefined&&lastReset!==null&&v.reinicio!==lastReset){resetAll();if(S.step!==0){go(0)}}
+      lastReset=v.reinicio===undefined?0:v.reinicio;
       allow=typeof v.paso==="number"?v.paso:0;showVerse(v.versiculo);
       if(allow<N&&allow!==S.step){
-        if(allow===0)S=FRESH();
+        if(allow===0)resetAll();
         if(allow===5&&S.step!==5)fresh=0;
-        busy=false;$("netL").classList.remove("down");$("netR").classList.remove("down");
         go(allow);
       }else render();
     });

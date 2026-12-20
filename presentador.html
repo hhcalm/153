@@ -340,7 +340,7 @@ if(!cfg||!cfg.apiKey||/^PEGA/.test(cfg.apiKey)){
   $("next").onclick=()=>{if(!$("next").disabled)ref.update({paso:paso+1,versiculo:null}).catch(fail)};
   $("back").onclick=()=>{if(paso>0)ref.update({paso:paso-1}).catch(fail)};
   $("open").onclick=()=>ref.update({abierto:!abierto}).catch(fail);
-  $("reset").onclick=()=>{doneP=[];try{localStorage.removeItem("puntos"+SALA)}catch(e){}ref.set({abierto:false,paso:0,versiculo:null}).catch(fail)};
+  $("reset").onclick=()=>{doneP=[];try{localStorage.removeItem("puntos"+SALA)}catch(e){}ref.set({abierto:false,paso:0,versiculo:null,reinicio:Date.now()}).catch(fail)};
 }
 draw();
 }
