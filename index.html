@@ -209,6 +209,7 @@ textarea{min-height:110px;resize:vertical}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="firebase-config.js?v=3"></script>
 <script src="versiculos.js?v=3"></script>
+<script src="opciones.js?v=3"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -266,9 +267,9 @@ $("other").onclick=()=>{
 $("next1").onclick=()=>tryGo(2);
 $("next2").onclick=()=>tryGo(3);
 
-const BURD=["Una clase que quiero mejorar","Un alumno que me costó alcanzar","Un curso desafiante","El tiempo que no alcanzó","El cansancio del año","Una meta que sigue pendiente","Una relación por sanar","Un año que se hizo cuesta arriba"];
-const SEED=["Trabajar en equipo","Pedir ayuda","Conocer mejor a mis alumnos","Probar nuevas estrategias","Orar por mis alumnos","Celebrar logros pequeños","Más paciencia","Escuchar más"];
-const STR=["Perseverancia","Creatividad","Compañerismo","Respeto","Alegría","Esfuerzo","Curiosidad","Fe","Solidaridad","Responsabilidad"];
+const BURD=(window.OPCIONES||{}).piedras||["Una clase que quiero mejorar","Un alumno que me costó alcanzar","Un curso desafiante","El tiempo que no alcanzó","El cansancio del año","Una meta que sigue pendiente","Una relación por sanar","Un año que se hizo cuesta arriba"];
+const SEED=(window.OPCIONES||{}).semillas||["Trabajar en equipo","Pedir ayuda","Conocer mejor a mis alumnos","Probar nuevas estrategias","Orar por mis alumnos","Celebrar logros pequeños","Más paciencia","Escuchar más"];
+const STR=(window.OPCIONES||{}).fortalezas||["Perseverancia","Creatividad","Compañerismo","Respeto","Alegría","Esfuerzo","Curiosidad","Fe","Solidaridad","Responsabilidad"];
 function chips(id,list,sel,cls,fn){
   const box=$(id);box.textContent="";
   list.forEach((t,i)=>{const b=document.createElement("button");b.className="chip "+cls+(sel.includes(i)?" sel":"");b.textContent=t;b.setAttribute("aria-pressed",sel.includes(i));b.onclick=()=>fn(i);box.appendChild(b)});
