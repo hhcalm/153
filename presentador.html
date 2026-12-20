@@ -259,12 +259,15 @@ if(!cfg||!cfg.apiKey||/^PEGA/.test(cfg.apiKey)){
 }else{
   firebase.initializeApp(cfg);
   const auth=firebase.auth(), db=firebase.database(), ref=db.ref(RUTA);
-  $("login").onclick=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{$("who").textContent="No se pudo entrar: "+e.message});
+  const gp=new firebase.auth.GoogleAuthProvider();gp.setCustomParameters({prompt:"select_account"});
+  $("login").onclick=()=>{const go=()=>auth.signInWithPopup(gp).catch(e=>{$("who").textContent="No se pudo entrar: "+e.message});
+    auth.currentUser?auth.signOut().then(go):go()};
   $("logout").onclick=()=>auth.signOut();
   saveName=(id,n)=>db.ref("salasInfo/"+(id||"_")).set({nombre:n}).catch(fail);
   const DUENO=window.PRESENTADOR, KEY=e=>String(e||"").toLowerCase().replace(/\./g,","), SK=SALA||"_";
   function showPanel(u,ok,msg){
     $("login").style.display=ok?"none":"";
+    $("login").textContent=u&&!ok?"Usar otra cuenta de Google":"Entrar con Google";
     $("panel").style.display=ok?"":"none";
     $("who").textContent=msg;
     if(ok)fit();
